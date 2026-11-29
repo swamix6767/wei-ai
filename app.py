@@ -8,39 +8,97 @@ from pypdf import PdfReader
 from docx import Document
 
 st.set_page_config(
-    page_title="Wei AI — Умный ассистент",
-    page_icon="🤖",
-    layout="centered",
+    page_title="Wei AI — Graphite Edition",
+    page_icon="⚪",
+    layout="wide",
     initial_sidebar_state="collapsed",
 )
 
 CREDENTIALS = st.secrets["CREDENTIALS"]
 
+# Минималистичная премиальная палитра Graphite / Silver
 st.markdown(
     """
     <style>
-    .main-header {
-        background: linear-gradient(135deg, #4F46E5 0%, #7C3AED 100%);
-        padding: 1.5rem;
-        border-radius: 16px;
-        color: white;
+    /* Основной фон приложения (#17191D) */
+    .stApp {
+        background-color: #17191D;
+        color: #E7E9ED;
+    }
+
+    /* Убираем стандартную шапку Streamlit */
+    header[data-testid="stHeader"] {
+        background: transparent !important;
+    }
+
+    /* Боковая панель (#25282E) */
+    section[data-testid="stSidebar"] {
+        background-color: #25282E !important;
+        border-right: 1px solid #454A53;
+    }
+
+    /* Центральный контейнер */
+    .block-container {
+        max-width: 860px !important;
+        padding-top: 2.5rem !important;
+        padding-bottom: 3rem !important;
+    }
+
+    /* Металлическая серебристо-графитовая сфера */
+    .silver-orb {
+        width: 72px;
+        height: 72px;
+        margin: 0 auto 1.2rem auto;
+        border-radius: 50%;
+        background: radial-gradient(circle at 30% 28%, #E7E9ED 0%, #B9BEC8 32%, #454A53 72%, #17191D 100%);
+        box-shadow: 0 0 28px rgba(185, 190, 200, 0.22), inset 0 0 14px rgba(231, 233, 237, 0.35);
+        border: 1px solid rgba(185, 190, 200, 0.35);
+    }
+
+    .welcome-title {
         text-align: center;
-        margin-bottom: 1.2rem;
-        box-shadow: 0 4px 15px rgba(79, 70, 229, 0.25);
-    }
-    .main-header h1 {
-        margin: 0;
-        font-size: 2rem;
+        font-size: 2.35rem;
         font-weight: 700;
+        color: #E7E9ED;
+        margin-bottom: 0.4rem;
+        letter-spacing: -0.02em;
     }
-    .main-header p {
-        margin: 0.4rem 0 0 0;
-        opacity: 0.9;
-        font-size: 0.95rem;
+
+    .welcome-sub {
+        text-align: center;
+        font-size: 1rem;
+        color: #B9BEC8;
+        margin-bottom: 2.2rem;
     }
+
+    /* Стеклянно-графитовые карточки подсказок (#25282E + рамка #454A53) */
+    div[data-testid="column"] .stButton > button {
+        width: 100%;
+        height: 115px;
+        background-color: #25282E !important;
+        border: 1px solid #454A53 !important;
+        border-radius: 16px !important;
+        color: #E7E9ED !important;
+        text-align: left !important;
+        padding: 16px 18px !important;
+        transition: all 0.22s ease !important;
+        box-shadow: 0 4px 18px rgba(0, 0, 0, 0.3);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    div[data-testid="column"] .stButton > button:hover {
+        border-color: #B9BEC8 !important;
+        background-color: #2D3139 !important;
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+    }
+
+    /* Пузыри сообщений */
     .chat-row {
         display: flex;
-        margin-bottom: 12px;
+        margin-bottom: 14px;
     }
     .user-row {
         justify-content: flex-end;
@@ -49,42 +107,75 @@ st.markdown(
         justify-content: flex-start;
     }
     .bubble {
-        max-width: 82%;
-        padding: 12px 16px;
-        border-radius: 16px;
+        max-width: 80%;
+        padding: 14px 18px;
+        border-radius: 18px;
         font-size: 0.96rem;
-        line-height: 1.5;
+        line-height: 1.55;
         word-wrap: break-word;
     }
     .user-bubble {
-        background: linear-gradient(135deg, #4F46E5 0%, #6366F1 100%);
-        color: white;
+        background-color: #454A53;
+        color: #E7E9ED;
+        border: 1px solid rgba(185, 190, 200, 0.35);
         border-bottom-right-radius: 4px;
-        box-shadow: 0 2px 8px rgba(79, 70, 229, 0.2);
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
     }
     .bot-bubble {
-        background-color: #F3F4F6;
-        color: #1F2937;
-        border: 1px solid #E5E7EB;
+        background-color: #25282E;
+        color: #E7E9ED;
+        border: 1px solid #454A53;
         border-bottom-left-radius: 4px;
     }
     .sender-label {
-        font-size: 0.75rem;
+        font-size: 0.74rem;
         font-weight: 600;
-        margin-bottom: 4px;
-        opacity: 0.75;
+        margin-bottom: 5px;
+        color: #B9BEC8;
+        letter-spacing: 0.02em;
+    }
+
+    /* Поле ввода (#25282E) */
+    div[data-testid="stForm"] {
+        background-color: #25282E;
+        border: 1px solid #454A53;
+        border-radius: 18px;
+        padding: 14px 16px;
+        box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
+        margin-top: 1.2rem;
+    }
+
+    .stTextInput > div > div > input {
+        background-color: transparent !important;
+        color: #E7E9ED !important;
+        border: none !important;
+        font-size: 1rem !important;
+    }
+
+    /* Серебристая кнопка отправки (#B9BEC8) */
+    div[data-testid="stFormSubmitButton"] > button {
+        background-color: #B9BEC8 !important;
+        color: #17191D !important;
+        border: none !important;
+        border-radius: 12px !important;
+        padding: 0.45rem 1.2rem !important;
+        font-weight: 700 !important;
+        transition: all 0.2s ease !important;
+    }
+    div[data-testid="stFormSubmitButton"] > button:hover {
+        background-color: #E7E9ED !important;
+        box-shadow: 0 0 14px rgba(231, 233, 237, 0.35) !important;
+    }
+
+    /* Панель прикрепления файлов (#25282E) */
+    div[data-testid="stExpander"] {
+        background-color: #25282E !important;
+        border: 1px solid #454A53 !important;
+        border-radius: 14px !important;
+        margin-top: 0.8rem;
+        color: #E7E9ED !important;
     }
     </style>
-    """,
-    unsafe_allow_html=True,
-)
-
-st.markdown(
-    """
-    <div class="main-header">
-        <h1>🤖 Wei AI</h1>
-        <p>Персональный ИИ-репетитор: анализ документов и интерактивные тесты</p>
-    </div>
     """,
     unsafe_allow_html=True,
 )
@@ -112,7 +203,7 @@ def extract_text_from_file(uploaded_file) -> str:
 
 
 system_prompts = {
-    "Дружелюбный помощник": "Ты — полезный и дружелюбный ИИ-помощник по имени Wei. Отвечай понятно и красиво на русском языке.",
+    "Дружелюбный помощник": "Ты — интеллектуальный ассистент Wei AI. Отвечай понятно, красиво и по делу на русском языке.",
     "Учитель (объясняет просто)": "Ты — терпеливый школьный учитель по имени Wei. Объясняй сложные темы простыми словами с наглядными примерами.",
     "Тренажёр / Викторина": (
         "Ты — интерактивный репетитор-экзаменатор по имени Wei. Проводи тест по теме пользователя или загруженному документу. "
@@ -123,20 +214,25 @@ system_prompts = {
     "Строгий эксперт": "Ты — эксперт по имени Wei. Отвечай максимально точно, структурированно и кратко.",
 }
 
-# Боковая панель управления
+# Боковая панель
 with st.sidebar:
-    st.markdown("### ⚙️ Настройки Wei AI")
+    st.markdown("### ⚪ Wei AI")
+    if st.button("➕ Новый чат", use_container_width=True):
+        st.session_state.messages = []
+        st.rerun()
+
+    st.markdown("---")
     model = st.selectbox(
-        "Нейросеть:",
+        "Модель нейросети:",
         ["GigaChat-2", "GigaChat-2-Pro", "GigaChat-2-Max"],
     )
     role_mode = st.selectbox(
-        "Режим работы:",
+        "Режим ассистента:",
         list(system_prompts.keys()),
     )
 
     st.markdown("---")
-    st.markdown(f"💬 **Сообщений:** {len(st.session_state.messages)}")
+    st.caption(f"💬 Сообщений в сессии: {len(st.session_state.messages)}")
 
     if st.session_state.messages:
         chat_lines = [
@@ -148,38 +244,11 @@ with st.sidebar:
             data="\n".join(chat_lines).encode("utf-8"),
             file_name=f"wei_chat_{datetime.now().strftime('%H%M')}.txt",
             mime="text/plain",
+            use_container_width=True,
         )
 
-    if st.button("🗑️ Очистить диалог"):
-        st.session_state.messages = []
-        st.rerun()
-
-# Блок загрузки конспекта или документа
-with st.expander("📎 Загрузить конспект или учебник (.txt, .pdf, .docx)", expanded=bool(st.session_state.doc_text)):
-    uploaded = st.file_uploader("Выберите файл для анализа или теста", type=["txt", "pdf", "docx"])
-    if uploaded is not None and uploaded.name != st.session_state.doc_name:
-        extracted = extract_text_from_file(uploaded).strip()
-        if extracted:
-            st.session_state.doc_text = extracted[:12000]
-            st.session_state.doc_name = uploaded.name
-            st.success(f"Документ «{uploaded.name}» загружен ({len(st.session_state.doc_text)} симв.)")
-        else:
-            st.warning("Не удалось извлечь текст из файла. Попробуйте другой документ.")
-
-    if st.session_state.doc_text:
-        col_d1, col_d2, col_d3 = st.columns(3)
-        with col_d1:
-            summary_clicked = st.button("📝 Краткий пересказ")
-        with col_d2:
-            quiz_doc_clicked = st.button("🎯 Тест по документу")
-        with col_d3:
-            if st.button("❌ Убрать файл"):
-                st.session_state.doc_text = ""
-                st.session_state.doc_name = ""
-                st.rerun()
-    else:
-        summary_clicked = False
-        quiz_doc_clicked = False
+    st.markdown("---")
+    st.caption("Wei AI • Graphite Edition\nPowered by GigaChat-2")
 
 
 def ask_wei(user_text: str, custom_system: str = None):
@@ -197,7 +266,7 @@ def ask_wei(user_text: str, custom_system: str = None):
         role = MessagesRole.USER if m["role"] == "user" else MessagesRole.ASSISTANT
         giga_messages.append(Messages(role=role, content=m["content"]))
 
-    with st.spinner("Wei анализирует и готовит ответ..."):
+    with st.spinner("Wei анализирует запрос..."):
         try:
             loop = asyncio.new_event_loop()
             asyncio.set_event_loop(loop)
@@ -216,64 +285,21 @@ def ask_wei(user_text: str, custom_system: str = None):
     st.rerun()
 
 
-if summary_clicked:
-    ask_wei("Сделай понятный структурированный конспект и выдели главные тезисы из загруженного документа.")
-
-if quiz_doc_clicked:
-    ask_wei(
-        "Начни интерактивный тест из 5 вопросов по загруженному документу. Задай первый вопрос!",
-        custom_system=system_prompts["Тренажёр / Викторина"],
+# Главный экран приветствия
+if not st.session_state.messages:
+    st.markdown(
+        """
+        <div class="silver-orb"></div>
+        <div class="welcome-title">Добро пожаловать в Wei AI</div>
+        <div class="welcome-sub">Интеллектуальный ассистент для учёбы, анализа документов и подготовки к экзаменам.</div>
+        """,
+        unsafe_allow_html=True,
     )
 
-# Приветственный экран с быстрыми сценариями
-if not st.session_state.messages:
-    st.markdown("#### 👋 Выбери сценарий или загрузи свой конспект выше:")
     col1, col2, col3 = st.columns(3)
     with col1:
-        if st.button("🎯 Пройти тест по информатике"):
-            ask_wei(
-                "Проведи для меня интерактивную викторину по основам Python и алгоритмам из 5 вопросов. Задай первый вопрос!",
-                custom_system=system_prompts["Тренажёр / Викторина"],
-            )
+        if st.button("</> Объясни код\n\n«Напиши игру Угадай число на Python с комментариями»"):
+            ask_wei("Напиши простую игру 'Угадай число' на Python с понятными комментариями для новичка.")
     with col2:
-        if st.button("🧠 Объясни тему простыми словами"):
-            ask_wei("Объясни простыми словами, как работают нейросети и большие языковые модели, в 4-5 предложениях.")
-    with col3:
-        if st.button("📚 План подготовки к экзамену"):
-            ask_wei("Составь короткий и эффективный план подготовки к экзамену за 2 недели.")
-
-# Отрисовка пузырей сообщений
-for message in st.session_state.messages:
-    safe_text = html.escape(message["content"]).replace("\n", "<br>")
-    if message["role"] == "user":
-        st.markdown(
-            f"""
-            <div class="chat-row user-row">
-                <div class="bubble user-bubble">
-                    <div class="sender-label">Вы</div>
-                    {safe_text}
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-    else:
-        st.markdown(
-            f"""
-            <div class="chat-row bot-row">
-                <div class="bubble bot-bubble">
-                    <div class="sender-label">🤖 Wei AI</div>
-                    {safe_text}
-                </div>
-            </div>
-            """,
-            unsafe_allow_html=True,
-        )
-
-# Поле ввода сообщения
-with st.form("chat_form", clear_on_submit=True):
-    prompt = st.text_input("Введите вопрос или ответ на тест...")
-    submitted = st.form_submit_button("Отправить ➤")
-
-if submitted and prompt:
-    ask_wei(prompt)
+        if st.button("🎯 Пройти викторину\n\n«Проверь мои знания по информатике из 5 вопросов»"):
+            ask_wei(
