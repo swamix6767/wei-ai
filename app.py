@@ -1,8 +1,36 @@
 
+import streamlit as st
+from gigachat import GigaChat
+from gigachat.models import Chat, Messages, MessagesRole
+
+# =====================================
+# НАСТРОЙКИ
+# =====================================
+
+st.set_page_config(
+    page_title="WEI AI",
+    page_icon="✦",
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
+
+# =====================================
+# ЦВЕТОВАЯ ПАЛИТРА
+# =====================================
+
+BG = "#17191D"
+PANEL = "#25282E"
+ELEMENT = "#454A53"
+ACCENT = "#B9BEC8"
+TEXT = "#E7E9ED"
+
+# =====================================
+# CSS
+# =====================================
+
 st.markdown("""
 <style>
 
-/* ===== ОСНОВНАЯ ПАЛИТРА ===== */
 :root {
     --bg: #17191D;
     --panel: #25282E;
@@ -12,129 +40,92 @@ st.markdown("""
     --border: #353941;
 }
 
-/* ===== ГЛАВНЫЙ ФОН ===== */
 .stApp {
-    background: var(--bg) !important;
-    color: var(--text) !important;
-}
-
-html, body, [class*="css"] {
-    font-family: 'Inter', 'Segoe UI', sans-serif;
+    background: var(--bg);
     color: var(--text);
 }
 
+html, body, [class*="css"] {
+    font-family: Inter, "Segoe UI", sans-serif;
+}
+
 header[data-testid="stHeader"] {
-    background: transparent !important;
+    background: transparent;
 }
 
 #MainMenu, footer {
     visibility: hidden;
 }
 
-/* ===== БОКОВАЯ ПАНЕЛЬ ===== */
+/* SIDEBAR */
+
 section[data-testid="stSidebar"] {
-    background: var(--bg) !important;
-    border-right: 1px solid var(--border) !important;
-    min-width: 260px !important;
-    max-width: 260px !important;
+    background: var(--bg);
+    border-right: 1px solid var(--border);
+    min-width: 260px;
+    max-width: 260px;
 }
 
 section[data-testid="stSidebar"] > div {
-    padding: 16px 12px;
+    padding: 18px 13px;
 }
 
-/* Разделитель */
-section[data-testid="stSidebar"] hr {
-    border-color: var(--border);
-    margin: 14px 0;
-}
-
-/* Текст боковой панели */
 section[data-testid="stSidebar"] p,
-section[data-testid="stSidebar"] span,
-section[data-testid="stSidebar"] label {
-    color: var(--text) !important;
-    font-size: 14px;
-}
-
-/* Кнопки боковой панели */
-section[data-testid="stSidebar"] .stButton > button {
-    background: transparent !important;
-    color: var(--text) !important;
-    border: 1px solid transparent !important;
-    border-radius: 10px !important;
-    text-align: left !important;
-    justify-content: flex-start !important;
-    min-height: 42px;
-    padding: 8px 12px !important;
-    transition: all 0.2s ease;
-}
-
-section[data-testid="stSidebar"] .stButton > button:hover {
-    background: var(--panel) !important;
-    border-color: var(--element) !important;
-}
-
-/* Поле поиска в панели */
-section[data-testid="stSidebar"] input {
-    background: var(--panel) !important;
-    color: var(--text) !important;
-    border: 1px solid var(--element) !important;
-    border-radius: 22px !important;
-}
-
-/* ===== ЦЕНТРАЛЬНАЯ ОБЛАСТЬ ===== */
-.main .block-container {
-    max-width: 1100px !important;
-    padding-top: 4rem !important;
-    padding-bottom: 7rem !important;
-}
-
-/* Заголовки */
-h1, h2, h3 {
-    color: var(--text) !important;
-    font-weight: 700 !important;
-    letter-spacing: -0.7px;
-}
-
-/* Обычный текст */
-.stMarkdown p {
+section[data-testid="stSidebar"] span {
     color: var(--text);
 }
 
-/* ===== КАРТОЧКИ ===== */
-div[data-testid="stVerticalBlockBorderWrapper"] {
-    background: var(--panel) !important;
-    border: 1px solid var(--border) !important;
-    border-radius: 16px !important;
-    transition: all 0.2s ease;
+section[data-testid="stSidebar"] .stButton button {
+    background: transparent;
+    color: var(--text);
+    border: 1px solid transparent;
+    border-radius: 10px;
+    text-align: left;
+    min-height: 42px;
+    transition: 0.2s;
 }
 
-div[data-testid="stVerticalBlockBorderWrapper"]:hover {
-    border-color: var(--accent) !important;
-    transform: translateY(-2px);
+section[data-testid="stSidebar"] .stButton button:hover {
+    background: var(--panel);
+    border-color: var(--element);
 }
 
-/* ===== КНОПКИ ===== */
-.stButton > button {
-    background: var(--panel) !important;
+/* MAIN */
+
+.main .block-container {
+    max-width: 1050px;
+    padding-top: 3rem;
+    padding-bottom: 6rem;
+}
+
+/* HEADINGS */
+
+h1, h2, h3 {
     color: var(--text) !important;
-    border: 1px solid var(--element) !important;
-    border-radius: 12px !important;
+    font-weight: 700 !important;
+}
+
+/* BUTTONS */
+
+.stButton > button {
+    background: var(--panel);
+    color: var(--text);
+    border: 1px solid var(--element);
+    border-radius: 12px;
     min-height: 44px;
-    font-weight: 600 !important;
-    transition: all 0.2s ease !important;
+    font-weight: 600;
+    transition: 0.2s;
 }
 
 .stButton > button:hover {
-    background: var(--element) !important;
-    border-color: var(--accent) !important;
-    color: white !important;
+    background: var(--element);
+    border-color: var(--accent);
+    color: white;
 }
 
-/* ===== ПОЛЕ ВВОДА ===== */
+/* INPUT */
+
 .stTextInput input,
-.stTextArea textarea,
 .stChatInput textarea {
     background: var(--panel) !important;
     color: var(--text) !important;
@@ -142,58 +133,55 @@ div[data-testid="stVerticalBlockBorderWrapper"]:hover {
     border-radius: 14px !important;
 }
 
-.stTextInput input:focus,
-.stTextArea textarea:focus {
-    border-color: var(--accent) !important;
-    box-shadow: 0 0 0 1px var(--accent) !important;
-}
+/* CHAT INPUT */
 
-/* Нижнее поле чата */
 div[data-testid="stChatInput"] {
-    background: var(--panel) !important;
-    border: 1px solid var(--element) !important;
-    border-radius: 18px !important;
-    box-shadow: 0 5px 25px rgba(0,0,0,0.25);
+    background: var(--panel);
+    border: 1px solid var(--element);
+    border-radius: 17px;
 }
 
-div[data-testid="stChatInput"] textarea {
-    background: transparent !important;
-    color: var(--text) !important;
-}
+/* CHAT MESSAGES */
 
-/* ===== СООБЩЕНИЯ ЧАТА ===== */
 div[data-testid="stChatMessage"] {
-    background: var(--panel) !important;
+    background: var(--panel);
     border: 1px solid var(--border);
-    border-radius: 16px !important;
-    padding: 16px !important;
+    border-radius: 15px;
+    padding: 15px;
     margin-bottom: 12px;
 }
 
-/* ===== ВЫПАДАЮЩИЕ СПИСКИ ===== */
+/* CARDS */
+
+div[data-testid="stVerticalBlockBorderWrapper"] {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    transition: 0.2s;
+}
+
+div[data-testid="stVerticalBlockBorderWrapper"]:hover {
+    border-color: var(--accent);
+}
+
+/* SELECT */
+
 div[data-baseweb="select"] > div {
-    background: var(--panel) !important;
-    border-color: var(--element) !important;
-    border-radius: 12px !important;
-    color: var(--text) !important;
+    background: var(--panel);
+    border-color: var(--element);
+    color: var(--text);
 }
 
-div[role="listbox"] {
-    background: var(--panel) !important;
+/* DIVIDER */
+
+hr {
+    border-color: var(--border);
 }
 
-/* ===== ИКОНКИ ===== */
-[data-testid="stSidebar"] svg {
-    color: var(--accent) !important;
-}
+/* SCROLLBAR */
 
-/* ===== СКРОЛЛБАР ===== */
 ::-webkit-scrollbar {
     width: 7px;
-}
-
-::-webkit-scrollbar-track {
-    background: var(--bg);
 }
 
 ::-webkit-scrollbar-thumb {
@@ -201,32 +189,251 @@ div[role="listbox"] {
     border-radius: 10px;
 }
 
-/* ===== АНИМАЦИИ ===== */
-@keyframes appear {
-    from {
-        opacity: 0;
-        transform: translateY(8px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-.main .block-container {
-    animation: appear 0.4s ease;
-}
-
-/* ===== МОБИЛЬНАЯ ВЕРСИЯ ===== */
-@media (max-width: 768px) {
-    section[data-testid="stSidebar"] {
-        min-width: 250px !important;
-    }
-
-    .main .block-container {
-        padding: 1.5rem 1rem 6rem !important;
-    }
-}
-
 </style>
 """, unsafe_allow_html=True)
+
+
+# =====================================
+# SESSION STATE
+# =====================================
+
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+
+if "history" not in st.session_state:
+    st.session_state.history = []
+
+if "mode" not in st.session_state:
+    st.session_state.mode = "chat"
+
+
+# =====================================
+# SIDEBAR
+# =====================================
+
+with st.sidebar:
+
+    st.markdown(
+        "<h2 style='margin-bottom:25px;'>✦ WEI AI</h2>",
+        unsafe_allow_html=True
+    )
+
+    search = st.text_input(
+        "⌕",
+        placeholder="Поиск по истории",
+        label_visibility="collapsed"
+    )
+
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    if st.button("◉  Новый чат", use_container_width=True):
+        st.session_state.messages = []
+        st.session_state.mode = "chat"
+        st.rerun()
+
+    if st.button("▧  Новое изображение",
+                 use_container_width=True):
+        st.session_state.mode = "image"
+        st.rerun()
+
+    if st.button("▤  Новый документ",
+                 use_container_width=True):
+        st.session_state.mode = "document"
+        st.rerun()
+
+    if st.button("▣  Новая презентация",
+                 use_container_width=True):
+        st.session_state.mode = "presentation"
+        st.rerun()
+
+    st.markdown("---")
+
+    st.markdown(
+        "<p style='font-size:11px;color:#B9BEC8;'>НЕДАВНИЕ</p>",
+        unsafe_allow_html=True
+    )
+
+    for i, item in enumerate(st.session_state.history):
+        if not search or search.lower() in item.lower():
+            if st.button(
+                "✧  " + item[:25],
+                key=f"history_{i}",
+                use_container_width=True
+            ):
+                st.info("История пока отображается только как список.")
+
+    st.markdown("<br>" * 5, unsafe_allow_html=True)
+    st.markdown("---")
+
+    st.markdown("◈  Баланс")
+    st.markdown("☰  Ещё...")
+
+
+# =====================================
+# РЕЖИМЫ РАБОТЫ
+# =====================================
+
+if st.session_state.mode != "chat":
+
+    st.markdown("# ✦ WEI AI")
+
+    st.info(
+        "Этот режим пока не подключён. "
+        "Сейчас доступен текстовый чат с GigaChat."
+    )
+
+    if st.button("Вернуться в чат"):
+        st.session_state.mode = "chat"
+        st.rerun()
+
+    st.stop()
+
+
+# =====================================
+# ПРИВЕТСТВЕННАЯ СТРАНИЦА
+# =====================================
+
+if not st.session_state.messages:
+
+    st.markdown(
+        """
+        <div style="
+            text-align:center;
+            padding-top:100px;
+            padding-bottom:25px;
+        ">
+            <div style="
+                font-size:35px;
+                color:#B9BEC8;
+                margin-bottom:15px;
+            ">✧</div>
+
+            <div style="
+                font-size:12px;
+                letter-spacing:3px;
+                color:#B9BEC8;
+                font-weight:700;
+            ">WEI AI</div>
+
+            <h1 style="
+                font-size:38px;
+                margin-top:12px;
+            ">Чем займёмся?</h1>
+
+            <p style="
+                color:#B9BEC8;
+                font-size:15px;
+            ">
+                Сформулируйте задачу своими словами —
+                помогу найти ответ, написать текст или придумать идею.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True
+    )
+
+    st.markdown("<br>", unsafe_allow_html=True)
+
+    col1, col2, col3 = st.columns(3)
+
+    with col1:
+        if st.button(
+            "▧  Создать изображение  ↗",
+            use_container_width=True
+        ):
+            st.session_state.mode = "image"
+            st.rerun()
+
+    with col2:
+        if st.button(
+            "▤  Создать документ  ↗",
+            use_container_width=True
+        ):
+            st.session_state.mode = "document"
+            st.rerun()
+
+    with col3:
+        if st.button(
+            "▣  Создать презентацию  ↗",
+            use_container_width=True
+        ):
+            st.session_state.mode = "presentation"
+            st.rerun()
+
+
+# =====================================
+# ОТОБРАЖЕНИЕ СООБЩЕНИЙ
+# =====================================
+
+for message in st.session_state.messages:
+
+    with st.chat_message(message["role"]):
+
+        st.markdown(message["content"])
+
+
+# =====================================
+# ПОЛЕ ВВОДА
+# =====================================
+
+prompt = st.chat_input("Напишите сообщение...")
+
+
+# =====================================
+# ОТПРАВКА В GIGACHAT
+# =====================================
+
+if prompt:
+
+    st.session_state.messages.append({
+        "role": "user",
+        "content": prompt
+    })
+
+    if not st.session_state.history or (
+        st.session_state.history[-1] != prompt
+    ):
+        st.session_state.history.append(prompt)
+
+    with st.chat_message("user"):
+        st.markdown(prompt)
+
+    with st.chat_message("assistant"):
+
+        try:
+
+            credentials = st.secrets["CREDENTIALS"]
+
+            with GigaChat(
+                credentials=credentials,
+                verify_ssl_certs=False
+            ) as giga:
+
+                chat = Chat(
+                    messages=[
+                        Messages(
+                            role=MessagesRole.USER,
+                            content=prompt
+                        )
+                    ]
+                )
+
+                response = giga.chat(chat)
+
+                answer = response.choices[0].message.content
+
+                st.markdown(answer)
+
+                st.session_state.messages.append({
+                    "role": "assistant",
+                    "content": answer
+                })
+
+        except Exception as error:
+
+            st.error(
+                "Не удалось получить ответ от AI. "
+                "Проверьте настройки подключения GigaChat."
+            )
+
+            st.caption(str(error))
