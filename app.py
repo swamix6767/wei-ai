@@ -277,35 +277,38 @@ for message in st.session_state.messages:
             f'<div class="sender-label">⚪ Wei AI</div>{safe_text}</div></div>',
             unsafe_allow_html=True,
         )
-
-with st.form("chat_form", clear_on_submit=True):
+        with st.form("chat_form", clear_on_submit=True):
     col_inp, col_btn = st.columns([6, 1])
     with col_inp:
-prompt = st.text_input("Сообщение", placeholder="Введите запрос...", label_visibility="collapsed")
-with col_btn:
-submitted = st.form_submit_button("➤", use_container_width=True)
+        prompt = st.text_input("Сообщение", placeholder="Введите запрос...", label_visibility="collapsed")
+    with col_btn:
+        submitted = st.form_submit_button("➤", use_container_width=True)
+
 if submitted and prompt:
-ask_wei(prompt)
+    ask_wei(prompt)
+
 with st.expander("📎 Прикрепить файл (.txt, .pdf, .docx) или запустить тест по документу", expanded=bool(st.session_state.doc_text)):
-uploaded = st.file_uploader("Выберите документ", type=["txt", "pdf", "docx"], label_visibility="collapsed")
-if uploaded is not None and uploaded.name != st.session_state.doc_name:
-extracted = extract_text_from_file(uploaded).strip()
-if extracted:
-st.session_state.doc_text = extracted[:12000]
-st.session_state.doc_name = uploaded.name
-st.success(f"Документ «{uploaded.name}» готов к работе ({len(st.session_state.doc_text)} симв.)")
-else:
-st.warning("Не удалось извлечь текст из файла.")
-if st.session_state.doc_text:
-c1, c2, c3 = st.columns(3)
-with c1:
-if st.button("📝 Краткий конспект"):
-ask_wei("Сделай понятный структурированный конспект и выдели главные тезисы из документа.")
-with c2:
-if st.button("🎯 Тест по файлу"):
-ask_wei("Начни тест из 5 вопросов по загруженному документу. Задай первый вопрос!", custom_system=QUIZ_PROMPT)
-with c3:
-if st.button("❌ Удалить файл"):
-st.session_state.doc_text = ""
-st.session_state.doc_name = ""
-st.rerun()
+    uploaded = st.file_uploader("Выберите документ", type=["txt", "pdf", "docx"], label_visibility="collapsed")
+    if uploaded is not None and uploaded.name != st.session_state.doc_name:
+        extracted = extract_text_from_file(uploaded).strip()
+        if extracted:
+            st.session_state.doc_text = extracted[:12000]
+            st.session_state.doc_name = uploaded.name
+            st.success(f"Документ «{uploaded.name}» готов к работе ({len(st.session_state.doc_text)} симв.)")
+        else:
+            st.warning("Не удалось извлечь текст из файла.")
+
+    if st.session_state.doc_text:
+        c1, c2, c3 = st.columns(3)
+        with c1:
+            if st.button("📝 Краткий конспект"):
+                ask_wei("Сделай понятный структурированный конспект и выдели главные тезисы из документа.")
+        with c2:
+            if st.button("🎯 Тест по файлу"):
+                ask_wei("Начни тест из 5 вопросов по загруженному документу. Задай первый вопрос!", custom_system=QUIZ_PROMPT)
+        with c3:
+            if st.button("❌ Удалить файл"):
+                st.session_state.doc_text = ""
+                st.session_state.doc_name = ""
+                st.rerun()
+
