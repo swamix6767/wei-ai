@@ -4,12 +4,18 @@ from datetime import datetime
 import streamlit as st
 from gigachat import GigaChat
 from gigachat.models import Chat, Messages, MessagesRole
+from pypdf import PdfReader
+from docx import Document
 
-st.set_page_config(page_title="Wei AI — Умный ассистент", page_icon="🤖", layout="centered", initial_sidebar_state="collapsed")
+st.set_page_config(
+    page_title="Wei AI — Умный ассистент",
+    page_icon="🤖",
+    layout="centered",
+    initial_sidebar_state="collapsed",
+)
 
 CREDENTIALS = st.secrets["CREDENTIALS"]
 
-# Красивые стили (CSS) для современного интерфейса
 st.markdown(
     """
     <style>
@@ -19,7 +25,7 @@ st.markdown(
         border-radius: 16px;
         color: white;
         text-align: center;
-        margin-bottom: 1.5rem;
+        margin-bottom: 1.2rem;
         box-shadow: 0 4px 15px rgba(79, 70, 229, 0.25);
     }
     .main-header h1 {
@@ -73,12 +79,11 @@ st.markdown(
     unsafe_allow_html=True,
 )
 
-# Шапка приложения
 st.markdown(
     """
     <div class="main-header">
         <h1>🤖 Wei AI</h1>
-        <p>Персональный интеллектуальный ассистент на базе GigaChat-2</p>
+        <p>Персональный ИИ-репетитор: анализ документов и интерактивные тесты</p>
     </div>
     """,
     unsafe_allow_html=True,
@@ -86,40 +91,61 @@ st.markdown(
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
+if "doc_text" not in st.session_state:
+    st.session_state.doc_text = ""
+if "doc_name" not in st.session_state:
+    st.session_state.doc_name = ""
+
+
+def extract_text_from_file(uploaded_file) -> str:
+    name = uploaded_file.name.lower()
+    if name.endswith(".txt"):
+        return uploaded_file.read().decode("utf-8", errors="ignore")
+    elif name.endswith(".pdf"):
+        reader = PdfReader(uploaded_file)
+        pages = [page.extract_text() or "" for page in reader.pages]
+        return "\n".join(pages)
+    elif name.endswith(".docx"):
+        doc = Document(uploaded_file)
+        return "\n".join(p.text for p in doc.paragraphs)
+    return ""
+
 
 system_prompts = {
     "Дружелюбный помощник": "Ты — полезный и дружелюбный ИИ-помощник по имени Wei. Отвечай понятно и красиво на русском языке.",
     "Учитель (объясняет просто)": "Ты — терпеливый школьный учитель по имени Wei. Объясняй сложные темы простыми словами с наглядными примерами.",
+    "Тренажёр / Викторина": (
+        "Ты — интерактивный репетитор-экзаменатор по имени Wei. Проводи тест по теме пользователя или загруженному документу. "
+        "Правила: задавай СТРОГО ПО ОДНОМУ вопросу за раз (с вариантами ответа А, Б, В, Г или открытым вопросом) и жди ответа ученика. "
+        "Когда ученик ответит, кратко разбери его ответ (верно или нет и почему) и задай следующий вопрос. "
+        "После 5 вопросов подведи итог и поставь школьную оценку от 2 до 5."
+    ),
     "Строгий эксперт": "Ты — эксперт по имени Wei. Отвечай максимально точно, структурированно и кратко.",
-    "Помощник программиста": "Ты — опытный разработчик на Python по имени Wei. Пиши чистый код с понятными комментариями.",
 }
 
 # Боковая панель управления
 with st.sidebar:
-    st.markdown("### ⚙️ Панель управления")
+    st.markdown("### ⚙️ Настройки Wei AI")
     model = st.selectbox(
         "Нейросеть:",
         ["GigaChat-2", "GigaChat-2-Pro", "GigaChat-2-Max"],
     )
     role_mode = st.selectbox(
-        "Режим ассистента:",
+        "Режим работы:",
         list(system_prompts.keys()),
     )
 
     st.markdown("---")
-    st.markdown(f"💬 **Сообщений в диалоге:** {len(st.session_state.messages)}")
+    st.markdown(f"💬 **Сообщений:** {len(st.session_state.messages)}")
 
-    # Кнопка скачивания истории чата
     if st.session_state.messages:
-        chat_lines = []
-        for m in st.session_state.messages:
-            who = "Пользователь" if m["role"] == "user" else "Wei AI"
-            chat_lines.append(f"[{who}]:\n{m['content']}\n")
-        chat_text = "\n".join(chat_lines)
-
+        chat_lines = [
+            f"[{'Пользователь' if m['role'] == 'user' else 'Wei AI'}]:\n{m['content']}\n"
+            for m in st.session_state.messages
+        ]
         st.download_button(
             label="📥 Скачать диалог (.txt)",
-            data=chat_text.encode("utf-8"),
+            data="\n".join(chat_lines).encode("utf-8"),
             file_name=f"wei_chat_{datetime.now().strftime('%H%M')}.txt",
             mime="text/plain",
         )
@@ -128,21 +154,50 @@ with st.sidebar:
         st.session_state.messages = []
         st.rerun()
 
-    st.markdown("---")
-    st.caption("Индивидуальный проект • Python + Streamlit + GigaChat API")
+# Блок загрузки конспекта или документа
+with st.expander("📎 Загрузить конспект или учебник (.txt, .pdf, .docx)", expanded=bool(st.session_state.doc_text)):
+    uploaded = st.file_uploader("Выберите файл для анализа или теста", type=["txt", "pdf", "docx"])
+    if uploaded is not None and uploaded.name != st.session_state.doc_name:
+        extracted = extract_text_from_file(uploaded).strip()
+        if extracted:
+            st.session_state.doc_text = extracted[:12000]
+            st.session_state.doc_name = uploaded.name
+            st.success(f"Документ «{uploaded.name}» загружен ({len(st.session_state.doc_text)} симв.)")
+        else:
+            st.warning("Не удалось извлечь текст из файла. Попробуйте другой документ.")
+
+    if st.session_state.doc_text:
+        col_d1, col_d2, col_d3 = st.columns(3)
+        with col_d1:
+            summary_clicked = st.button("📝 Краткий пересказ")
+        with col_d2:
+            quiz_doc_clicked = st.button("🎯 Тест по документу")
+        with col_d3:
+            if st.button("❌ Убрать файл"):
+                st.session_state.doc_text = ""
+                st.session_state.doc_name = ""
+                st.rerun()
+    else:
+        summary_clicked = False
+        quiz_doc_clicked = False
 
 
-def ask_wei(user_text: str):
+def ask_wei(user_text: str, custom_system: str = None):
     st.session_state.messages.append({"role": "user", "content": user_text})
 
-    giga_messages = [
-        Messages(role=MessagesRole.SYSTEM, content=system_prompts[role_mode])
-    ]
+    base_instruction = custom_system if custom_system else system_prompts[role_mode]
+    if st.session_state.doc_text:
+        base_instruction += (
+            f"\n\nУ пользователя загружен документ «{st.session_state.doc_name}». "
+            f"Опирайся на его текст при ответе или составлении вопросов:\n---\n{st.session_state.doc_text}\n---"
+        )
+
+    giga_messages = [Messages(role=MessagesRole.SYSTEM, content=base_instruction)]
     for m in st.session_state.messages:
         role = MessagesRole.USER if m["role"] == "user" else MessagesRole.ASSISTANT
         giga_messages.append(Messages(role=role, content=m["content"]))
 
-    with st.spinner("Wei печатает ответ..."):
+    with st.spinner("Wei анализирует и готовит ответ..."):
         try:
             loop = asyncio.new_event_loop()
             asyncio.set_event_loop(loop)
@@ -161,19 +216,31 @@ def ask_wei(user_text: str):
     st.rerun()
 
 
-# Приветственный экран с быстрыми подсказками
+if summary_clicked:
+    ask_wei("Сделай понятный структурированный конспект и выдели главные тезисы из загруженного документа.")
+
+if quiz_doc_clicked:
+    ask_wei(
+        "Начни интерактивный тест из 5 вопросов по загруженному документу. Задай первый вопрос!",
+        custom_system=system_prompts["Тренажёр / Викторина"],
+    )
+
+# Приветственный экран с быстрыми сценариями
 if not st.session_state.messages:
-    st.markdown("#### 👋 Чем я могу помочь сегодня? Выбери пример или задай свой вопрос:")
+    st.markdown("#### 👋 Выбери сценарий или загрузи свой конспект выше:")
     col1, col2, col3 = st.columns(3)
     with col1:
-        if st.button("🧠 Объясни ИИ простыми словами"):
-            ask_wei("Объясни простыми словами, как работают нейросети, в 4-5 предложениях.")
+        if st.button("🎯 Пройти тест по информатике"):
+            ask_wei(
+                "Проведи для меня интерактивную викторину по основам Python и алгоритмам из 5 вопросов. Задай первый вопрос!",
+                custom_system=system_prompts["Тренажёр / Викторина"],
+            )
     with col2:
+        if st.button("🧠 Объясни тему простыми словами"):
+            ask_wei("Объясни простыми словами, как работают нейросети и большие языковые модели, в 4-5 предложениях.")
+    with col3:
         if st.button("📚 План подготовки к экзамену"):
             ask_wei("Составь короткий и эффективный план подготовки к экзамену за 2 недели.")
-    with col3:
-        if st.button("💻 Пример кода на Python"):
-            ask_wei("Напиши простую игру 'Угадай число' на Python с комментариями.")
 
 # Отрисовка пузырей сообщений
 for message in st.session_state.messages:
@@ -205,7 +272,7 @@ for message in st.session_state.messages:
 
 # Поле ввода сообщения
 with st.form("chat_form", clear_on_submit=True):
-    prompt = st.text_input("Введите ваше сообщение...")
+    prompt = st.text_input("Введите вопрос или ответ на тест...")
     submitted = st.form_submit_button("Отправить ➤")
 
 if submitted and prompt:
