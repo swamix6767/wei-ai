@@ -5,7 +5,7 @@ import streamlit as st
 from gigachat import GigaChat
 from gigachat.models import Chat, Messages, MessagesRole
 
-st.set_page_config(page_title="Wei AI — Умный ассистент", page_icon="🤖", layout="centered")
+st.set_page_config(page_title="Wei AI — Умный ассистент", page_icon="🤖", layout="centered", initial_sidebar_state="collapsed")
 
 CREDENTIALS = st.secrets["CREDENTIALS"]
 
