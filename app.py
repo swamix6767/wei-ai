@@ -11,26 +11,27 @@ st.set_page_config(page_title="Wei AI", page_icon="⚪", layout="wide", initial_
 CREDENTIALS = st.secrets["CREDENTIALS"]
 
 st.markdown("""<style>
-.stApp { background-color: #17191D; color: #E7E9ED; }
+.stApp { background: radial-gradient(circle at 50% 22%, #2C3038 0%, #1C1F24 48%, #17191D 100%); color: #E7E9ED; }
 header[data-testid="stHeader"] { background: transparent !important; }
-section[data-testid="stSidebar"] { background-color: #25282E !important; border-right: 1px solid #454A53; }
+section[data-testid="stSidebar"] { background: rgba(37, 40, 46, 0.72) !important; backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); border-right: 1px solid rgba(185, 190, 200, 0.16); border-radius: 0 28px 28px 0; }
 .block-container { max-width: 820px !important; padding-top: 2rem !important; }
-.orb { width: 68px; height: 68px; margin: 0 auto 1rem auto; border-radius: 50%; background: radial-gradient(circle at 30% 28%, #E7E9ED, #B9BEC8 35%, #454A53 75%, #17191D); border: 1px solid #B9BEC8; }
+.orb { width: 68px; height: 68px; margin: 0 auto 1rem auto; border-radius: 50%; background: radial-gradient(circle at 30% 28%, #E7E9ED, #B9BEC8 35%, #454A53 75%, #17191D); box-shadow: 0 0 32px rgba(185, 190, 200, 0.28), inset 0 0 12px rgba(231, 233, 237, 0.4); border: 1px solid rgba(231, 233, 237, 0.35); }
 .title { text-align: center; font-size: 2.2rem; font-weight: 700; color: #E7E9ED; }
 .sub { text-align: center; color: #B9BEC8; margin-bottom: 2rem; }
-div[data-testid="column"] .stButton > button { width: 100%; height: 105px; background: #25282E !important; border: 1px solid #454A53 !important; border-radius: 14px !important; color: #E7E9ED !important; text-align: left !important; padding: 14px !important; }
-div[data-testid="column"] .stButton > button:hover { border-color: #B9BEC8 !important; background: #2D3139 !important; }
+div[data-testid="column"] .stButton > button { width: 100%; height: 108px; background: rgba(37, 40, 46, 0.48) !important; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(185, 190, 200, 0.18) !important; border-radius: 24px !important; color: #E7E9ED !important; text-align: left !important; padding: 16px 18px !important; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25); transition: all 0.2s ease !important; }
+div[data-testid="column"] .stButton > button:hover { background: rgba(69, 74, 83, 0.55) !important; border-color: rgba(185, 190, 200, 0.45) !important; transform: translateY(-2px); }
 .row { display: flex; margin-bottom: 12px; }
 .u-row { justify-content: flex-end; }
 .b-row { justify-content: flex-start; }
-.bub { max-width: 80%; padding: 12px 16px; border-radius: 16px; line-height: 1.5; }
-.u-bub { background: #454A53; color: #E7E9ED; border: 1px solid #B9BEC8; border-bottom-right-radius: 4px; }
-.b-bub { background: #25282E; color: #E7E9ED; border: 1px solid #454A53; border-bottom-left-radius: 4px; }
+.bub { max-width: 80%; padding: 14px 18px; border-radius: 22px; line-height: 1.5; backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); }
+.u-bub { background: rgba(69, 74, 83, 0.65); color: #E7E9ED; border: 1px solid rgba(185, 190, 200, 0.32); border-bottom-right-radius: 6px; }
+.b-bub { background: rgba(37, 40, 46, 0.52); color: #E7E9ED; border: 1px solid rgba(185, 190, 200, 0.16); border-bottom-left-radius: 6px; }
 .lbl { font-size: 0.72rem; font-weight: 600; margin-bottom: 4px; color: #B9BEC8; }
-div[data-testid="stForm"] { background: #25282E; border: 1px solid #454A53; border-radius: 16px; padding: 12px; margin-top: 1rem; }
+div[data-testid="stForm"] { background: rgba(37, 40, 46, 0.55); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid rgba(185, 190, 200, 0.22); border-radius: 26px; padding: 14px 16px; margin-top: 1rem; box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3); }
 .stTextInput input { background: transparent !important; color: #E7E9ED !important; }
-div[data-testid="stFormSubmitButton"] button { background: #B9BEC8 !important; color: #17191D !important; border-radius: 10px !important; font-weight: 700 !important; }
-div[data-testid="stExpander"] { background: #25282E !important; border: 1px solid #454A53 !important; border-radius: 14px !important; margin-top: 0.8rem; }
+div[data-testid="stFormSubmitButton"] button { background: rgba(185, 190, 200, 0.9) !important; color: #17191D !important; border-radius: 18px !important; font-weight: 700 !important; padding: 0.4rem 1.3rem !important; }
+div[data-testid="stFormSubmitButton"] button:hover { background: #E7E9ED !important; }
+div[data-testid="stExpander"] { background: rgba(37, 40, 46, 0.45) !important; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid rgba(185, 190, 200, 0.18) !important; border-radius: 24px !important; margin-top: 0.8rem; overflow: hidden; }
 </style>""", unsafe_allow_html=True)
 
 for k, v in [("messages", []), ("doc_text", ""), ("doc_name", "")]:
@@ -101,7 +102,7 @@ if not st.session_state.messages:
 for m in st.session_state.messages:
     s = html.escape(m["content"]).replace("\n", "<br>")
     cls = ("u-row", "u-bub", "Вы") if m["role"] == "user" else ("b-row", "b-bub", "⚪ Wei AI")
-    st.markdown(f'<div class="row {cls[0]}"><div class="bub {cls[1]}"><div class="lbl">{cls[2]}</div>{s}</div></div>', unsafe_allow_html=True)
+    st.markdown(f'<div class="row {cls}"><div class="bub {cls}"><div class="lbl">{cls}</div>{s}</div></div>', unsafe_allow_html=True)
 
 with st.form("chat", clear_on_submit=True):
     prompt = st.text_input("Запрос", placeholder="Напишите сообщение...", label_visibility="collapsed")
